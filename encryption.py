@@ -3,7 +3,6 @@ import base64
 from getpass import getpass
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives import serialization
 from ecc_library import curve, ECCPoint
 from ecc_library import ECCPoint
 from ecdh import generate_shared_secret, derive_aes_key

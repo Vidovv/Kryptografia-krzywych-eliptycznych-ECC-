@@ -112,3 +112,19 @@ def test_file_format_rejects_unsupported_version(key_pair):
 def test_file_format_rejects_truncated_file():
     with pytest.raises(ValueError, match="krótki"):
         unpack_encrypted_file(b"ECCF")
+        
+def test_file_bytes_rejects_oversized_envelope(key_pair, monkeypatch):
+    private_key, _ = key_pair
+    monkeypatch.setattr(file_crypto, "MAX_FILE_SIZE", 3)
+
+    envelope = {
+        "format": "ecc-file-v1",
+        "filename": "large.bin",
+        "ciphertext": base64.b64encode(b"x" * 20).decode("ascii"),
+        "nonce": base64.b64encode(b"\x00" * 12).decode("ascii"),
+        "salt": base64.b64encode(b"\x00" * 16).decode("ascii"),
+        "ephemeral_public_key": base64.b64encode(b"invalid").decode("ascii"),
+    }
+
+    with pytest.raises(ValueError, match="zbyt duży"):
+        decrypt_file_bytes(envelope, private_key)
