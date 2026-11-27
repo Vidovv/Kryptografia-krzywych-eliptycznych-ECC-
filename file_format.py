@@ -46,7 +46,7 @@ def unpack_encrypted_file(data: bytes):
         raise ValueError("Plik ECC jest zbyt krótki")
 
     if data[:4] != MAGIC:
-        raise ValueError("Nieprawidłowy format pliku")
+        raise ValueError("Nieprawidłowy nagłówek formatu pliku")
 
     if data[4] != VERSION:
         raise ValueError("Nieobsługiwana wersja pliku")
@@ -72,7 +72,7 @@ def unpack_encrypted_file(data: bytes):
         raise ValueError("Plik ECC jest zbyt krótki")
 
     if data[:4] != MAGIC:
-        raise ValueError("Nieprawidłowy format pliku")
+        raise ValueError("Nieprawidłowy nagłówek formatu pliku")
 
     if data[4] != VERSION:
         raise ValueError("Nieobsługiwana wersja pliku")

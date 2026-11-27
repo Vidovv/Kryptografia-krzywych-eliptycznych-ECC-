@@ -147,13 +147,43 @@ $('copyPrivate').addEventListener('click', () => copyPem('generatedPrivate'));
 $('downloadPublic').addEventListener('click', () => downloadPem('generatedPublic', 'public_key.pem'));
 $('downloadPrivate').addEventListener('click', () => downloadPem('generatedPrivate', 'private_key.pem'));
 $('usePublic').addEventListener('click', () => {
-  $('encKey').value = $('generatedPublic').value;
-  switchTab('encrypt');
-  $('encFile').focus();
+  const key = $('generatedPublic').value;
+  if (!key) {
+    setStatus('encryptStatus', 'Najpierw wygeneruj parę kluczy w zakładce Generator kluczy.', 'error');
+    return;
+  }
+  $('encKey').value = key;
+  $('encKeyFile').value = '';
+  setStatus('encryptStatus', 'Wstawiono wygenerowany klucz publiczny.', 'success');
 });
 $('usePrivate').addEventListener('click', () => {
-  $('decKey').value = $('generatedPrivate').value;
+  const key = $('generatedPrivate').value;
+  if (!key) {
+    setStatus('decryptStatus', 'Najpierw wygeneruj parę kluczy w zakładce Generator kluczy.', 'error');
+    return;
+  }
+  $('decKey').value = key;
+  $('decKeyFile').value = '';
   $('decPassword').value = $('keyPassword').value;
-  switchTab('decrypt');
-  $('decFile').focus();
+  setStatus('decryptStatus', 'Wstawiono wygenerowany klucz prywatny i jego hasło.', 'success');
 });
+
+// Motyw zachowywany lokalnie. Działa również w sekcji Learn.
+(function initECCTheme() {
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+  function apply(theme) {
+    document.documentElement.dataset.theme = theme;
+    toggle.textContent = theme === 'dark' ? '☀ Motyw jasny' : '☾ Motyw ciemny';
+    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  }
+  let saved = 'light';
+  try { saved = localStorage.getItem('ecc-theme') === 'dark' ? 'dark' : 'light'; }
+  catch (_) { /* Niektóre przeglądarki blokują storage. */ }
+  apply(saved);
+  toggle.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem('ecc-theme', next); } catch (_) {}
+  });
+})();

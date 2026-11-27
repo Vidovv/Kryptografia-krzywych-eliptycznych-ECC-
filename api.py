@@ -53,40 +53,40 @@ class DecryptRequest(BaseModel):
 class DecryptResponse(BaseModel):
     message: str
 
-    @app.post("/files/encrypt")
-    async def encrypt_file(
-            file: UploadFile = File(...),
-            public_key_pem: str = Form(...)
-    ):
-        try:
+@app.post("/files/encrypt")
+async def encrypt_file(
+        file: UploadFile = File(...),
+        public_key_pem: str = Form(...)
+):
+    try:
 
-            public_key = deserialize_public_key(
-                public_key_pem.encode("utf-8")
-            )
-
-
-            data = await file.read()
+        public_key = deserialize_public_key(
+            public_key_pem.encode("utf-8")
+        )
 
 
-            encrypted = encrypt_file_data(data, public_key)
-
-            filename = (file.filename or "plik") + ".ecc"
+        data = await file.read()
 
 
-            return StreamingResponse(
-                io.BytesIO(encrypted),
-                media_type="application/octet-stream",
-                headers={
-                    "Content-Disposition": f'attachment; filename="{filename}"',
-                    "Cache-Control": "no-store"
-                }
-            )
+        encrypted = encrypt_file_data(data, public_key)
 
-        except (ValueError, TypeError):
-            raise HTTPException(
-                status_code=400,
-                detail="Nieprawidłowy klucz publiczny lub dane."
-            )
+        filename = (file.filename or "plik") + ".ecc"
+
+
+        return StreamingResponse(
+            io.BytesIO(encrypted),
+            media_type="application/octet-stream",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "no-store"
+            }
+        )
+
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Nieprawidłowy klucz publiczny lub dane."
+        )
 
 
 @app.post("/files/decrypt")
@@ -315,3 +315,30 @@ def frontend_css():
 @app.get('/assets/script.js')
 def frontend_js():
     return FileResponse(ROOT / 'script.js', media_type='application/javascript')
+from education.routes import router as education_router
+app.include_router(education_router)
+
+@app.get('/assets/learn.css')
+def frontend_learn_css():
+    return FileResponse(ROOT / 'learn.css', media_type='text/css')
+
+@app.get('/assets/learn.js')
+def frontend_learn_js():
+    return FileResponse(ROOT / 'learn.js', media_type='application/javascript')
+@app.get("/assets/learn.visuals.js")
+def frontend_learn_visuals_js():
+    return FileResponse(
+        ROOT / "learn.visuals.js",
+        media_type="application/javascript"
+    )
+@app.get("/assets/learn.successive.js")
+def frontend_learn_successive_js():
+    return FileResponse(
+        ROOT / "learn.successive.js",
+        media_type="application/javascript"
+    )
+
+
+@app.get('/assets/learn.advanced.js')
+def frontend_learn_advanced_js():
+    return FileResponse(ROOT / 'learn.advanced.js', media_type='application/javascript')
