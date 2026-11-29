@@ -5,7 +5,7 @@ const MAX_SIZE = 15 * 1024 * 1024;
 function switchTab(name) {
   document.querySelectorAll('[data-tab]').forEach(button => {
     const active = button.dataset.tab === name;
-    button.classList.toggle('active', active);
+    button.classList.toggle('active', active);git checkout --ours script.js
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   });
@@ -155,6 +155,8 @@ $('usePublic').addEventListener('click', () => {
   $('encKey').value = key;
   $('encKeyFile').value = '';
   setStatus('encryptStatus', 'Wstawiono wygenerowany klucz publiczny.', 'success');
+  switchTab('encrypt');
+  $('encFile').focus();
 });
 $('usePrivate').addEventListener('click', () => {
   const key = $('generatedPrivate').value;
@@ -166,6 +168,8 @@ $('usePrivate').addEventListener('click', () => {
   $('decKeyFile').value = '';
   $('decPassword').value = $('keyPassword').value;
   setStatus('decryptStatus', 'Wstawiono wygenerowany klucz prywatny i jego hasło.', 'success');
+  switchTab('decrypt');
+  $('decFile').focus();
 });
 
 // Motyw zachowywany lokalnie. Działa również w sekcji Learn.
