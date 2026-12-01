@@ -5,11 +5,14 @@ const MAX_SIZE = 15 * 1024 * 1024;
 function switchTab(name) {
   document.querySelectorAll('[data-tab]').forEach(button => {
     const active = button.dataset.tab === name;
-    button.classList.toggle('active', active);git checkout --ours script.js
+    button.classList.toggle('active', active);
     button.setAttribute('aria-selected', String(active));
     button.tabIndex = active ? 0 : -1;
   });
-  for (const key of ['about', 'keys', 'encrypt', 'decrypt']) $('panel-' + key).classList.toggle('hidden', key !== name);
+
+  document.querySelectorAll('.panel').forEach(panel => {
+    panel.classList.toggle('hidden', panel.id !== 'panel-' + name);
+  });
 }
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => switchTab(button.dataset.tab)));
 

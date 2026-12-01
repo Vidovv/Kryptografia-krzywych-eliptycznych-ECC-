@@ -4,22 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ECC | Szyfrowanie plików</title>
-  <link rel="stylesheet" href="/assets/style.css?v=20261127">
-  <script defer src="/assets/script.js?v=20261127"></script>
-  <script defer src="/assets/learn.visuals.js?v=20261127"></script>
-  <script defer src="/assets/learn.successive.js?v=20261127"></script>
-  <script defer src="/assets/learn.advanced.js?v=20261127"></script>
-  <script defer src="/assets/learn.js?v=20261127"></script>
-  <link rel="stylesheet" href="/assets/learn.css?v=20261127">
+  <link rel="stylesheet" href="/assets/style.css?v=20261201">
+  <script defer src="/assets/script.js?v=20261201"></script>
+  <script defer src="/assets/learn.visuals.js?v=20261201"></script>
+  <script defer src="/assets/learn.successive.js?v=20261201"></script>
+  <script defer src="/assets/learn.advanced.js?v=20261201"></script>
+  <script defer src="/assets/learn.js?v=20261201"></script>
+    <script defer src="/assets/glossary.js?v=20261201"></script>
+  <script defer src="/assets/glossary.details.js?v=20261201"></script>
+  <link rel="stylesheet" href="/assets/learn.css?v=20261201">
+  <link rel="stylesheet" href="/assets/cryptanalysis.css?v=20261201">
+  <link rel="stylesheet" href="/assets/history.css?v=20261201">
+  <script defer src="/assets/history.js?v=20261201"></script>
+  <script defer src="/assets/cryptanalysis.js?v=20261201"></script>
 </head>
 <body>
   <main class="container">
     <header class="site-header"><div><div class="logo">ECC <span>·</span> Kryptografia</div><p>Interaktywne laboratorium kryptografii krzywych eliptycznych</p></div><button class="secondary theme-toggle" type="button" id="themeToggle" aria-label="Przełącz motyw kolorystyczny" aria-pressed="false">☾ Motyw ciemny</button></header>
     <nav class="tabs" role="tablist" aria-label="Nawigacja">
       <button class="tab active" id="tab-about" type="button" role="tab" aria-controls="panel-about" aria-selected="true" data-tab="about">Learn</button>
+      <button class="tab" id="tab-glossary" type="button" role="tab" aria-controls="panel-glossary" aria-selected="false" data-tab="glossary">Słowniczek</button>
       <button class="tab" id="tab-keys" type="button" role="tab" aria-controls="panel-keys" aria-selected="false" data-tab="keys">Generator kluczy</button>
       <button class="tab" id="tab-encrypt" type="button" role="tab" aria-controls="panel-encrypt" aria-selected="false" data-tab="encrypt">Szyfrowanie</button>
       <button class="tab" id="tab-decrypt" type="button" role="tab" aria-controls="panel-decrypt" aria-selected="false" data-tab="decrypt">Odszyfrowywanie</button>
+      <button class="tab" id="tab-history" type="button" role="tab" aria-controls="panel-history" aria-selected="false" data-tab="history">Historia ECC</button>
+      <button class="tab" id="tab-cryptanalysis" type="button" role="tab" aria-controls="panel-cryptanalysis" aria-selected="false" data-tab="cryptanalysis">Kryptoanaliza</button>
     </nav>
     <section class="panel learn-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
       <div class="learn-hero">
@@ -35,6 +44,15 @@
           <div id="learn-lesson" aria-live="polite"></div>
         </div>
       </div>
+    </section>
+        <section class="panel hidden" id="panel-glossary" role="tabpanel" aria-labelledby="tab-glossary">
+      <h1>Słowniczek pojęć</h1>
+      <p class="muted">Kliknij kafelek, aby obejrzeć szczegółowe wyjaśnienia, eksperymenty, animacje i przykłady pojęć związanych z kryptografią krzywych eliptycznych, ECDH i szyfrowaniem AES-GCM. Filtruj według kategorii lub wpisz szukaną frazę.</p>
+      <div class="glossary-toolbar">
+        <input id="glossarySearch" class="glossary-search" type="search" placeholder="Szukaj pojęcia lub aliasu (np. ECDH, nonce, secp256k1)…" autocomplete="off" aria-label="Wyszukaj pojęcie">
+        <div id="glossaryFilters" class="glossary-filters" role="group" aria-label="Filtruj według kategorii"></div>
+      </div>
+      <div id="glossaryContainer" class="glossary-grid" aria-live="polite"></div>
     </section>
     <section class="panel hidden" id="panel-keys" role="tabpanel" aria-labelledby="tab-keys">
       <h1>Generator kluczy ECC</h1>
@@ -75,6 +93,24 @@
         <label for="decPassword">Hasło do klucza prywatnego</label><input id="decPassword" type="password" autocomplete="off" required placeholder="Hasło klucza">
         <button class="primary" id="decryptBtn" type="submit">Odszyfruj i pobierz plik</button><p id="decryptStatus" class="feedback" role="status"></p>
       </form>
+    </section>
+    <section class="panel hidden crypto-panel" id="panel-cryptanalysis" role="tabpanel" aria-labelledby="tab-cryptanalysis">
+      <div class="crypto-hero"><p class="crypto-tag">LABORATORIUM BEZPIECZEŃSTWA</p><h1>Czy da się odgadnąć tajny klucz?</h1><p>Poznaj trzy sposoby szukania słabości kryptografii. Zamiast trudnej teorii: historie, małe liczby, eksperymenty i kroki, które możesz samodzielnie przewijać.</p><div class="crypto-chips"><span>3 doświadczenia</span><span>Przykłady krok po kroku</span><span>Bez prawdziwych kluczy</span></div></div>
+      <div class="crypto-note"><strong>Ważne:</strong> tutaj używamy wyłącznie małych, sztucznych przykładów. Ta zakładka nie czyta Twoich kluczy PEM ani nie próbuje łamać szyfrowania plików. Metody Pollarda i Pohlig–Hellmana dotyczą odzyskiwania klucza z punktu publicznego. Atak czasowy bada ślady pozostawiane przez sposób obliczeń.</div>
+      <div class="crypto-methods" role="tablist" aria-label="Wybierz doświadczenie">
+        <button type="button" class="crypto-method active" data-crypto="rho" aria-selected="true">🔎 <strong>Pollard’s Rho</strong><small>Znajdź spotkanie dwóch ścieżek</small></button>
+        <button type="button" class="crypto-method" data-crypto="pohlig" aria-selected="false">🧩 <strong>Pohlig–Hellman</strong><small>Podziel zagadkę na części</small></button>
+        <button type="button" class="crypto-method" data-crypto="timing" aria-selected="false">⏱️ <strong>Timing Attack</strong><small>Sprawdź, co zdradza czas</small></button>
+      </div>
+      <div id="crypto-workspace" aria-live="polite"></div>
+    </section>
+    <section class="panel hidden history-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+      <header class="history-hero"><p class="history-eyebrow">OD PRZEKAZYWANIA TAJNYCH KLUCZY DO ECC</p><h1>Historia kryptografii krzywych eliptycznych</h1><p>Jak ludzie nauczyli się bezpiecznie wymieniać informacje przez sieć? Przejdź przez najważniejsze wydarzenia, które doprowadziły do powstania ECC. Treść opracowano na podstawie przesłanego dokumentu historycznego.</p><div class="history-tags"><span>Oś czasu</span><span>Proste wyjaśnienia</span><span>Polski przykład ECC</span></div></header>
+      <div class="history-intro"><h2>Od czego zaczęła się ta historia?</h2><p>Dawniej obie strony musiały posiadać ten sam tajny klucz. Trudność polegała na tym, jak przekazać go drugiej osobie, żeby nikt go nie przechwycił. Gdy zaczęły rozwijać się dostępne publicznie sieci komputerowe, potrzebne stało się inne podejście: takie, w którym można publicznie udostępnić część informacji, nie zdradzając sekretu.</p><div class="history-compare"><article><span aria-hidden="true">🔒</span><strong>Wspólny tajny klucz</strong><p>Obie osoby muszą wcześniej zdobyć ten sam sekret.</p></article><article><span aria-hidden="true">🔑</span><strong>Klucz publiczny i prywatny</strong><p>Klucz publiczny może znać każdy, a prywatny pozostaje tajny.</p></article></div></div>
+      <div class="history-toolbar"><div><h2>Oś czasu</h2><p>Wybierz okres lub kliknij wydarzenie, żeby zobaczyć jego szczegóły.</p></div><div class="history-filters" id="history-filters" role="group" aria-label="Filtruj wydarzenia według okresu"></div></div>
+      <div class="history-timeline" id="history-timeline"></div>
+      <section class="history-extra" aria-labelledby="history-today-title"><h2 id="history-today-title">Jak ECC jest wykorzystywane?</h2><p>W dokumencie wyjaśniono, że ECC jest szczególnie przydatne do uzgadniania wspólnego sekretu. Ten sekret może następnie posłużyć do uzyskania klucza szyfru symetrycznego, którym zabezpiecza się właściwe dane. Nie oznacza to, że ECC samo szyfruje każdą wiadomość.</p><div class="history-flow"><div>Osoba A<br><small>swój klucz prywatny</small></div><span>+</span><div>Osoba B<br><small>klucz publiczny B</small></div><span>→</span><div>Wspólny sekret<br><small>np. z ECDH</small></div><span>→</span><div>Szyfrowanie danych<br><small>np. AES</small></div></div><p class="history-hint">W uproszczeniu: osoba B dokonuje analogicznego obliczenia ze swoim kluczem prywatnym i kluczem publicznym A. Obie strony mogą uzyskać ten sam sekret, nie przesyłając go bezpośrednio.</p></section>
+      <section class="history-sources" aria-labelledby="history-sources-title"><h2 id="history-sources-title">Źródła i uwagi</h2><p>Opracowanie zachowuje zakres tematyczny dokumentu <em>ECChistoria</em>. Informacje dotyczące historycznych patentów odnoszą się do opisu w dokumencie, a nie do aktualnej analizy prawnej.</p><ol><li><a href="https://math.uchicago.edu/~may/REU2020/REUPapers/Shevchuk.pdf" target="_blank" rel="noopener noreferrer">Olga Shevchuk — Introduction to Elliptic Curve Cryptography</a></li><li><a href="https://www.researchgate.net/publication/2812617_Elliptic_Curves_and_their_use_in_Cryptography" target="_blank" rel="noopener noreferrer">Victor S. Miller — Elliptic Curves and Their Use in Cryptography</a></li><li><a href="https://www.wojsko-polskie.pl/wat/u/0e/58/0e580739-e902-413d-b0c2-2fd013df4c84/szyfrator-narodowy.pdf" target="_blank" rel="noopener noreferrer">WAT — Szyfrator Narodowy</a></li></ol></section>
     </section>
     <footer>ECC · Projekt demonstracyjno-edukacyjny</footer>
   </main>

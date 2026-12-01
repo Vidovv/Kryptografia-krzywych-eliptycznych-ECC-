@@ -33,11 +33,244 @@ for(const [lab,val,cb,out] of [['a',a,v=>a=v,valA],['b',b,v=>b=v,valB]]){let fie
 function draw(){sv.replaceChildren();const X=x=>310+x*70,Y=y=>150-y*44;for(let gx=-4;gx<=4;gx++){sv.append(el('line',{x1:X(gx),y1:12,x2:X(gx),y2:288,class:'ecc-axis-grid'}));}for(let gy=-3;gy<=3;gy++)sv.append(el('line',{x1:20,y1:Y(gy),x2:600,y2:Y(gy),class:'ecc-axis-grid'}));sv.append(el('line',{x1:20,y1:Y(0),x2:600,y2:Y(0),class:'ecc-axis-main'}),el('line',{x1:X(0),y1:12,x2:X(0),y2:288,class:'ecc-axis-main'}));for(const sign of [1,-1]){let chunks=[],segment=[];for(let t=-4;t<=4;t+=.008){let r=t*t*t+a*t+b;if(r<0){if(segment.length>1)chunks.push(segment);segment=[];continue;}let y=sign*Math.sqrt(r);if(Math.abs(y)>3.2){if(segment.length>1)chunks.push(segment);segment=[];continue;}segment.push(`${segment.length?'L':'M'}${X(t).toFixed(1)},${Y(y).toFixed(1)}`);}if(segment.length>1)chunks.push(segment);for(const c of chunks)sv.append(el('path',{d:c.join(' '),class:'ecc-curve-line'}));}caption.textContent=`y² = x³ ${a<0?'−':'+'} ${Math.abs(a)}x ${b<0?'−':'+'} ${Math.abs(b)}  ·  krzywa nad liczbami rzeczywistymi`;}
 w.append(row,visualPlotWithLabels(sv),caption);draw();return w;}
 function makeModulo(){const w=shell('Zegar modulo','Wynik modulo wskazuje pozycję na cyklicznym zegarze. Zmień liczbę w kalkulatorze poniżej.');let s=createSvg(420,300),out=make('p','ecc-visual-caption');w.append(s,out);w.setValue=(n,p)=>{s.replaceChildren();const cx=210,cy=148,r=105,rem=((n%p)+p)%p;for(let i=0;i<p;i++){let ang=2*Math.PI*i/p-Math.PI/2,x=cx+r*Math.cos(ang),y=cy+r*Math.sin(ang);s.append(el('circle',{cx:x,cy:y,r:i===rem?17:13,class:i===rem?'ecc-clock-current':'ecc-clock-dot'}));s.append(el('text',{x,y:y+4,'text-anchor':'middle',class:i===rem?'ecc-clock-active-text':'ecc-clock-text'},i));}const ang=2*Math.PI*rem/p-Math.PI/2;s.append(el('line',{x1:cx,y1:cy,x2:cx+73*Math.cos(ang),y2:cy+73*Math.sin(ang),class:'ecc-clock-hand'}),el('circle',{cx,cy,r:6,fill:'#2c66ab'}));out.textContent=`${n} mod ${p} = ${rem} · ${Math.floor(n/p)} pełnych obiegów i ${rem} kroków`;};w.setValue(23,17);return w;}
-function makePoints(){const w=shell('Geometria: skąd bierze się P + Q?','Jedno dodawanie nad liczbami rzeczywistymi: wybór punktów, prosta i odbicie. Poniżej możesz wykonać do 100 kolejnych dodawań na prawdziwej grupie punktów modulo 17.');let s=createSvg(620,300),controls=make('div','ecc-step-controls'),txt=make('p','ecc-visual-caption'),stage=0;
-const stages=['1. Wybieramy dwa punkty P i Q na krzywej.','2. Prowadzimy prostą przez P i Q. Trzecie przecięcie to T=(-1,1).','3. Odbijamy T względem osi X. Otrzymujemy P+Q=(-1,-1).'];
-function draw(){s.replaceChildren();const X=x=>310+x*76,Y=y=>150-y*45;for(let x=-3;x<=3;x++)s.append(el('line',{x1:X(x),y1:5,x2:X(x),y2:295,class:'ecc-axis-grid'}));for(let y=-3;y<=3;y++)s.append(el('line',{x1:25,y1:Y(y),x2:595,y2:Y(y),class:'ecc-axis-grid'}));s.append(el('line',{x1:25,y1:Y(0),x2:595,y2:Y(0),class:'ecc-axis-main'}),el('line',{x1:X(0),y1:5,x2:X(0),y2:295,class:'ecc-axis-main'}));for(const sign of [1,-1]){let path=[];for(let x=-2;x<3;x+=.006){const t=x*x*x-x+1;if(t>=0&&Math.sqrt(t)<3.2){path.push(`${path.length?'L':'M'}${X(x).toFixed(1)},${Y(sign*Math.sqrt(t)).toFixed(1)}`);}else if(path.length){s.append(el('path',{d:path.join(' '),class:'ecc-curve-line'}));path=[];}}if(path.length)s.append(el('path',{d:path.join(' '),class:'ecc-curve-line'}));}
-const pt=(x,y,name,cls)=>{s.append(el('circle',{cx:X(x),cy:Y(y),r:6,class:cls}));s.append(el('text',{x:X(x)+9,y:Y(y)-10,class:'ecc-point-label'},name));};pt(0,1,'P','ecc-point-primary');pt(1,1,'Q','ecc-point-primary');if(stage>=1){s.append(el('line',{x1:X(-2.2),y1:Y(1),x2:X(2.6),y2:Y(1),class:'ecc-construction-line'}));pt(-1,1,'T','ecc-point-intersection');}if(stage>=2){s.append(el('line',{x1:X(-1),y1:Y(1),x2:X(-1),y2:Y(-1),class:'ecc-reflection-line'}));pt(-1,-1,'P+Q','ecc-point-result');}txt.textContent=stages[stage];}
-let prev=make('button','ecc-small-btn','← Wstecz'),next=make('button','ecc-small-btn','Dalej →');prev.type=next.type='button';prev.onclick=()=>{stage=Math.max(stage-1,0);draw();};next.onclick=()=>{stage=(stage+1)%3;draw();};controls.append(prev,next);w.append(visualPlotWithLabels(s),controls,txt,makePointRepeats());draw();return w;}
+function makePoints(){
+  const w=shell('Geometria dodawania punktów: sieczna i pięć stycznych',
+    'Najpierw P + Q (sieczna), potem pięć podwojeń wyniku (styczne). W obu osiach jedna jednostka ma zawsze identyczną długość.');
+  const svg=createSvg(620,300);
+  svg.style.touchAction='none';
+  svg.setAttribute('aria-label','Wykres krzywej eliptycznej z możliwością przesuwania i przybliżania');
+  const nav=make('div','ecc-step-controls');
+  const caption=make('p','ecc-visual-caption');
+  const progress=make('p','ecc-visual-caption');
+  const info=make('p','ecc-visual-caption');
+  const zoomNav=make('div','ecc-step-controls');
+  const prev=make('button','ecc-small-btn','← Wstecz');
+  const next=make('button','ecc-small-btn','Dalej →');
+  const reset=make('button','ecc-small-btn','↺ Od początku');
+  const zoomIn=make('button','ecc-small-btn','＋ Przybliż');
+  const zoomOut=make('button','ecc-small-btn','− Oddal');
+  const fit=make('button','ecc-small-btn','◎ Dopasuj');
+  [prev,next,reset,zoomIn,zoomOut,fit].forEach(b=>b.type='button');
+  nav.append(prev,next,reset);
+  zoomNav.append(zoomIn,zoomOut,fit);
+
+  // Krzywa nad R: y²=x³−x+1. Wszystkie konstrukcje używają tych samych a,b.
+  const a=-1,b=1;
+  const f=x=>x*x*x+a*x+b;
+  const P={x:0,y:1},Q={x:1,y:1},T0={x:-1,y:1},R0={x:-1,y:-1};
+  const doubles=[];
+  let current=R0;
+  for(let i=0;i<5;i++){
+    const slope=(3*current.x*current.x+a)/(2*current.y);
+    const x3=slope*slope-2*current.x;
+    const y3=slope*(current.x-x3)-current.y;
+    const result={x:x3,y:y3};
+    doubles.push({from:current,slope,intersection:{x:x3,y:-y3},result});
+    current=result;
+  }
+  // 4 fazy dodawania i 5 * 4 fazy podwajania = 24 klatki.
+  const total=24;
+  let stage=0;
+  const plot={x:26,y:12,w:568,h:276};
+  const aspect=plot.w/plot.h;
+  const fmtN=n=>Number(n.toPrecision(6)).toLocaleString('pl-PL',{maximumFractionDigits:6});
+  const fmtPt=p=>`(${fmtN(p.x)}, ${fmtN(p.y)})`;
+  const getPhase=()=>stage<4?{initial:true,sub:stage}:{initial:false,index:Math.floor((stage-4)/4),sub:(stage-4)%4};
+  const basePoints=[P,Q,T0,R0];
+  const viewportFor=(points,initial=false)=>{
+    if(initial)return {cx:0,cy:0,halfY:3.25};
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+    const cx=(xmin+xmax)/2,cy=(ymin+ymax)/2;
+    const halfY=Math.max(1.7,(ymax-ymin)*0.75,(xmax-xmin)*0.75/aspect);
+    return {cx,cy,halfY};
+  };
+  function targetForStage(){
+    const phase=getPhase();
+    if(phase.initial)return viewportFor(basePoints,true);
+    const d=doubles[phase.index];
+    // Nie zmieniaj kadru w trakcie czterech faz tego samego podwojenia.
+    return viewportFor([d.from,d.intersection,d.result]);
+  }
+  let view=targetForStage();
+  let animationId=null;
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const ease=t=>1-Math.pow(1-t,3);
+  function gotoView(target,animate=true){
+    if(animationId!==null){cancelAnimationFrame(animationId);animationId=null;}
+    if(!animate||reduced){view={...target};paint();return;}
+    const from={...view},begin=performance.now(),duration=420;
+    const tick=now=>{
+      const t=ease(Math.min(1,(now-begin)/duration));
+      view={cx:from.cx+(target.cx-from.cx)*t,cy:from.cy+(target.cy-from.cy)*t,
+        halfY:Math.exp(Math.log(from.halfY)+(Math.log(target.halfY)-Math.log(from.halfY))*t)};
+      paint();
+      if(t<1)animationId=requestAnimationFrame(tick);else animationId=null;
+    };
+    animationId=requestAnimationFrame(tick);
+  }
+  const geometry=()=>{
+    const scale=plot.h/(2*view.halfY);
+    return {scale,
+      X:x=>plot.x+plot.w/2+(x-view.cx)*scale,
+      Y:y=>plot.y+plot.h/2-(y-view.cy)*scale,
+      xMin:view.cx-plot.w/(2*scale),xMax:view.cx+plot.w/(2*scale),
+      yMin:view.cy-view.halfY,yMax:view.cy+view.halfY};
+  };
+  const cut=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  function niceStep(span){
+    const raw=span/7;
+    if(!Number.isFinite(raw)||raw<=0)return 1;
+    const magnitude=Math.pow(10,Math.floor(Math.log10(raw)));
+    const m=raw/magnitude;
+    return (m<=1?1:m<=2?2:m<=5?5:10)*magnitude;
+  }
+  function paint(){
+    svg.replaceChildren();
+    const phase=getPhase(),g=geometry();
+    const X=g.X,Y=g.Y;
+    const clipId='ecc-l3-viewport';
+    const defs=el('defs');
+    const clip=el('clipPath',{id:clipId});
+    clip.append(el('rect',{x:plot.x,y:plot.y,width:plot.w,height:plot.h}));
+    defs.append(clip);svg.append(defs);
+    const background=el('g',{'clip-path':`url(#${clipId})`});
+    const curves=el('g',{'clip-path':`url(#${clipId})`});
+    const overlay=el('g',{'clip-path':`url(#${clipId})`});
+    svg.append(background,curves,overlay);
+
+    function seg(container,x1,y1,x2,y2,cls){
+      container.append(el('line',{x1:X(x1),y1:Y(y1),x2:X(x2),y2:Y(y2),class:cls}));
+    }
+    const step=niceStep(Math.min(g.xMax-g.xMin,g.yMax-g.yMin));
+    for(let i=Math.ceil(g.xMin/step);i*step<=g.xMax&&i<1e7;i++){
+      seg(background,i*step,g.yMin,i*step,g.yMax,'ecc-axis-grid');
+    }
+    for(let i=Math.ceil(g.yMin/step);i*step<=g.yMax&&i<1e7;i++){
+      seg(background,g.xMin,i*step,g.xMax,i*step,'ecc-axis-grid');
+    }
+    if(g.yMin<=0&&g.yMax>=0)seg(background,g.xMin,0,g.xMax,0,'ecc-axis-main');
+    if(g.xMin<=0&&g.xMax>=0)seg(background,0,g.yMin,0,g.yMax,'ecc-axis-main');
+
+    // Wykres jednej, niezmiennej krzywej. SVG przycina także bardzo długie łuki.
+    // Dla miejsc zerowych dodajemy punkt y=0 przez bisekcję, by nie robić szczelin.
+    function root(x0,x1){let l=x0,r=x1,fl=f(l);for(let n=0;n<36;n++){
+      const mid=(l+r)/2;
+      if((fl>=0)===(f(mid)>=0)){l=mid;fl=f(mid);}else r=mid;
+    }return (l+r)/2;}
+    const num=3600;
+    const xStep=(g.xMax-g.xMin)/num;
+    for(const sign of [-1,1]){
+      let path='';let open=false;
+      const push=(x,y)=>{const xx=X(x),yy=Y(y);if(!Number.isFinite(xx)||!Number.isFinite(yy))return;
+        path+=(open?'L':'M')+xx.toFixed(3)+','+yy.toFixed(3)+' ';open=true;};
+      const flush=()=>{if(path){curves.append(el('path',{d:path,class:'ecc-curve-line'}));path='';open=false;}};
+      let lastX=g.xMin,lastF=f(lastX);
+      if(lastF>=0)push(lastX,sign*Math.sqrt(lastF));
+      for(let i=1;i<=num;i++){
+        const x=g.xMin+i*xStep,v=f(x);
+        if((lastF<0&&v>=0)||(lastF>=0&&v<0)){
+          const r=root(lastX,x);
+          if(lastF>=0){push(r,0);flush();}
+          else push(r,0);
+        }
+        if(v>=0){
+          // Ogranicz składanie tysięcy pikseli poza ekranem bez zmiany matematyki.
+          const y=sign*Math.sqrt(v);
+          push(x,y);
+        }else if(lastF>=0)flush();
+        lastX=x;lastF=v;
+      }
+      flush();
+    }
+
+    function point(p,label,cls){
+      if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+      const x=X(p.x),y=Y(p.y);
+      if(x<plot.x+4||x>plot.x+plot.w-4||y<plot.y+4||y>plot.y+plot.h-4)return;
+      overlay.append(el('circle',{cx:x,cy:y,r:5.7,class:cls}));
+      let dx=x>plot.x+plot.w-80?-65:9,dy=y<plot.y+28?17:-11;
+      overlay.append(el('text',{x:x+dx,y:y+dy,class:'ecc-point-label'},label));
+    }
+    function lineThrough(pt,slope){
+      seg(overlay,g.xMin,pt.y+slope*(g.xMin-pt.x),g.xMax,pt.y+slope*(g.xMax-pt.x),'ecc-construction-line');
+    }
+    if(phase.initial){
+      point(P,'P','ecc-point-primary');point(Q,'Q','ecc-point-primary');
+      if(phase.sub>=1)lineThrough(P,0);
+      if(phase.sub>=2)point(T0,'T','ecc-point-intersection');
+      if(phase.sub>=3){seg(overlay,T0.x,T0.y,R0.x,R0.y,'ecc-reflection-line');point(R0,'R = P+Q','ecc-point-result');}
+      caption.textContent=[
+        '1. P=(0, 1) i Q=(1, 1) leżą na tej samej krzywej y² = x³ − x + 1.',
+        '2. Ponieważ P ≠ Q, rysujemy SIECZNĄ przez P i Q — to nie jest styczna.',
+        '3. Sieczna przecina krzywą w trzecim punkcie T=(−1, 1).',
+        '4. Odbijamy T względem osi X i otrzymujemy R=P+Q=(−1, −1).'
+      ][phase.sub];
+    }else{
+      const d=doubles[phase.index],n=phase.index+1;
+      const name=phase.index===0?'R':`R${phase.index}`;
+      point(d.from,name,'ecc-point-primary');
+      if(phase.sub>=1)lineThrough(d.from,d.slope);
+      if(phase.sub>=2)point(d.intersection,`T${n}`,'ecc-point-intersection');
+      if(phase.sub>=3){
+        seg(overlay,d.intersection.x,d.intersection.y,d.result.x,d.result.y,'ecc-reflection-line');
+        point(d.result,`R${n}`,'ecc-point-result');
+      }
+      caption.textContent=[
+        `Podwojenie ${n}/5 · Punkt ${name}=${fmtPt(d.from)}. Chcemy obliczyć ${name}+${name}.`,
+        `Podwojenie ${n}/5 · Rysujemy STYCZNĄ w ${name}. Jej nachylenie λ=${fmtN(d.slope)}.`,
+        `Podwojenie ${n}/5 · Ta styczna ma jeszcze przecięcie z krzywą w T${n}=${fmtPt(d.intersection)}.`,
+        `Podwojenie ${n}/5 · Odbijamy T${n} względem osi X. Wynik: R${n}=${fmtPt(d.result)}.`
+      ][phase.sub];
+    }
+    prev.disabled=stage===0;
+    next.disabled=stage===total-1;
+    progress.textContent=`Krok ${stage+1} z ${total} · ${phase.initial?'Dodawanie P + Q — sieczna':`Podwojenie ${phase.index+1}/5 — styczna`} · skala X = Y`;
+    info.textContent='Przeciągnij wykres, aby go przesunąć; kółko myszy lub przyciski służą do przybliżania. „Dopasuj” przywraca widok bieżącego etapu.';
+  }
+  function setStage(value){
+    stage=cut(value,0,total-1);
+    gotoView(targetForStage());
+  }
+  prev.addEventListener('click',()=>setStage(stage-1));
+  next.addEventListener('click',()=>setStage(stage+1));
+  reset.addEventListener('click',()=>setStage(0));
+  fit.addEventListener('click',()=>gotoView(targetForStage()));
+  const zoom=(factor,anchorX=view.cx,anchorY=view.cy)=>{
+    const h=cut(view.halfY*factor,0.06,5e7),ratio=h/view.halfY;
+    gotoView({cx:anchorX+(view.cx-anchorX)*ratio,cy:anchorY+(view.cy-anchorY)*ratio,halfY:h},false);
+  };
+  zoomIn.addEventListener('click',()=>zoom(0.7));
+  zoomOut.addEventListener('click',()=>zoom(1.45));
+  svg.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const rect=svg.getBoundingClientRect(),g=geometry();
+    const sx=(e.clientX-rect.left)*620/rect.width,sy=(e.clientY-rect.top)*300/rect.height;
+    const px=view.cx+(sx-(plot.x+plot.w/2))/g.scale;
+    const py=view.cy-((sy-(plot.y+plot.h/2))/g.scale);
+    zoom(e.deltaY<0?0.86:1.16,px,py);
+  },{passive:false});
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    if(animationId!==null){cancelAnimationFrame(animationId);animationId=null;}
+    drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const rect=svg.getBoundingClientRect(),g=geometry();
+    view.cx=drag.cx-(e.clientX-drag.x)*(620/rect.width)/g.scale;
+    view.cy=drag.cy+(e.clientY-drag.y)*(300/rect.height)/g.scale;
+    paint();
+  });
+  const release=()=>{drag=null;};
+  svg.addEventListener('pointerup',release);
+  svg.addEventListener('pointercancel',release);
+  w.append(visualPlotWithLabels(svg),nav,zoomNav,caption,progress,info,makePointRepeats());
+  paint();
+  return w;
+}
 function makePointRepeats(){
   const wrap=make('div','ecc-repeat'),title=make('h4','','Powtarzaj dodawanie: P, 2P, 3P, ... 100P');
   const help=make('p','ecc-visual-caption','Punkt P = (5,1), krzywa y² = x³ + 2x + 2 (mod 17). Każdy krok to wynik poprzedni + P. To już nie prosta na zwykłym wykresie, tylko działanie modularne.');

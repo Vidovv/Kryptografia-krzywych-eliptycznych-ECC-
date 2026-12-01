@@ -342,3 +342,31 @@ def frontend_learn_successive_js():
 @app.get('/assets/learn.advanced.js')
 def frontend_learn_advanced_js():
     return FileResponse(ROOT / 'learn.advanced.js', media_type='application/javascript')
+@app.get('/assets/glossary.js')
+def frontend_glossary_js():
+    return FileResponse(ROOT / 'glossary.js', media_type='application/javascript')
+
+@app.get('/assets/glossary.details.js')
+def frontend_glossary_details_js():
+    return FileResponse(ROOT / 'glossary.details.js', media_type='application/javascript')
+
+# Niezależne laboratorium kryptoanalizy. Nie ingeruje w prawdziwe klucze.
+from cryptanalysis.routes import router as cryptanalysis_router
+app.include_router(cryptanalysis_router)
+
+@app.get('/assets/cryptanalysis.js')
+def frontend_cryptanalysis_js():
+    return FileResponse(ROOT / 'cryptanalysis.js', media_type='application/javascript')
+
+@app.get('/assets/cryptanalysis.css')
+def frontend_cryptanalysis_css():
+    return FileResponse(ROOT / 'cryptanalysis.css', media_type='text/css')
+
+
+@app.get('/assets/history.js')
+def frontend_history_js():
+    return FileResponse(ROOT / 'history.js', media_type='application/javascript')
+
+@app.get('/assets/history.css')
+def frontend_history_css():
+    return FileResponse(ROOT / 'history.css', media_type='text/css')
