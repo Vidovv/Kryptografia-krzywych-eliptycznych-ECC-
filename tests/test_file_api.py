@@ -1,10 +1,13 @@
 import io
 import zipfile
+import pytest
+
 
 from fastapi.testclient import TestClient
-
 from api import app
 from key_generator import generate_keys, serialize_keys
+from cryptography.hazmat.primitives.asymmetric import ec
+from file_crypto import MAX_FILE_SIZE
 
 
 client = TestClient(app)
@@ -240,3 +243,25 @@ def test_upload_file_api_rejects_invalid_public_key():
     )
 
     assert response.status_code == 400
+    
+def test_upload_encrypt_rejects_too_large_file():
+    password = "test-password"
+    private_key = ec.generate_private_key(ec.SECP256K1())
+    public_key = private_key.public_key()
+    _, public_pem = serialize_keys(private_key, public_key, password)
+
+    too_large = b"x" * (MAX_FILE_SIZE + 1)
+
+    response = client.post(
+        "/files/encrypt",
+        data={"public_key_pem": public_pem.decode("utf-8")},
+        files={
+            "file": (
+                "too-large.bin",
+                io.BytesIO(too_large),
+                "application/octet-stream",
+            )
+        },
+    )
+
+    assert response.status_code == 400    
