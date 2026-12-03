@@ -264,4 +264,37 @@ def test_upload_encrypt_rejects_too_large_file():
         },
     )
 
+    assert response.status_code == 400   
+    
+def test_upload_decrypt_rejects_modified_encrypted_file():
+    password = "test-password"
+    private_pem, public_pem = make_key_pems(password)
+
+    encrypted = client.post(
+        "/files/encrypt",
+        data={"public_key_pem": public_pem},
+        files={
+            "file": ("data.bin", b"sekret", "application/octet-stream"),
+        },
+    )
+    assert encrypted.status_code == 200
+
+    corrupted = bytearray(encrypted.content)
+    corrupted[-1] ^= 1
+
+    response = client.post(
+        "/files/decrypt",
+        data={
+            "private_key_pem": private_pem,
+            "password": password,
+        },
+        files={
+            "file": (
+                "data.bin.ecc",
+                bytes(corrupted),
+                "application/octet-stream",
+            )
+        },
+    )
+
     assert response.status_code == 400    
