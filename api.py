@@ -370,3 +370,8 @@ def frontend_history_js():
 @app.get('/assets/history.css')
 def frontend_history_css():
     return FileResponse(ROOT / 'history.css', media_type='text/css')
+
+
+@app.get("/assets/responsive.css")
+def responsive_css():
+    return FileResponse(ROOT / "responsive.css", media_type="text/css")

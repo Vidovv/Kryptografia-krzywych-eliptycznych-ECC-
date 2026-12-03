@@ -1,0 +1,64 @@
+/* Shared responsive layout; loaded after all other styles. */
+@media (max-width: 800px) {
+  .container { width: calc(100% - 24px); margin: 20px auto; }
+  .panel { min-width: 0; overflow-wrap: anywhere; }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .tab { min-width: 0; min-height: 48px; padding: 9px 5px; line-height: 1.3; font-size: 13px; border-radius: 6px 6px 0 0; }
+  .tab.active { background: var(--soft2); }
+  .panel:not(.learn-panel) { padding: 20px; }
+  .learn-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .learn-sidebar, .learn-workspace, .learn-menu, #learn-lesson { min-width: 0; }
+  .learn-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .learn-menu button { min-width: 0; min-height: 44px; }
+  .panel button, .theme-toggle { min-height: 44px; white-space: normal; }
+  .panel input:not([type=radio]):not([type=checkbox]):not([type=range]), .panel textarea, .panel select { font-size: 16px; max-width: 100%; min-width: 0; }
+  .panel input[type=file] { min-height: 48px; }
+  .panel input[type=range] { min-width: 0; min-height: 36px; }
+  .panel svg, .panel canvas, .panel img { max-width: 100%; }
+  .panel pre { max-width: 100%; overflow-x: auto; }
+  .panel code { overflow-wrap: anywhere; }
+  .learn-fields > *, .learn-step > *, .ecc-range-row > *, .edu-successive-toolbar > *, .crypto-number > *, .glossary-control > * { min-width: 0; }
+  .edu-successive-main, .crypto-trace-grid, .glossary-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .crypto-kv { grid-template-columns: minmax(0, auto) minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .container { width: calc(100% - 16px); margin: 12px auto; }
+  .site-header { gap: 10px; margin-bottom: 14px; }
+  .logo { font-size: 23px; }
+  .site-header p { font-size: 13px; }
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs .tab:last-child { grid-column: 1 / -1; }
+  .panel:not(.learn-panel) { padding: 14px; }
+  .learn-hero, .learn-workspace, .learn-sidebar { padding: 14px; }
+  .learn-menu button { padding: 8px; gap: 6px; }
+  .learn-lesson-head { flex-wrap: wrap; gap: 6px; }
+  .learn-lab, .ecc-visual, .edu-widget, .crypto-settings, .crypto-understand, .crypto-lesson, .crypto-map, .crypto-step-card, .crypto-hero, .history-hero, .history-intro, .history-extra, .history-sources { padding: 12px; }
+  .learn-theory article { padding: 12px; }
+  .learn-fields label { flex: 1 1 100%; }
+  .learn-fields select, .learn-fields input { min-height: 44px; }
+  .learn-run, #keyForm .primary, #encryptForm .primary, #decryptForm .primary, #usePublic, #usePrivate { width: 100%; }
+  #usePublic, #usePrivate { margin-top: 10px; }
+  .key-actions { width: 100%; }
+  .key-actions button { flex: 1 1 100px; }
+  .ecc-ecdh-board { grid-template-columns: minmax(0, 1fr); }
+  .ecc-exchange-arrow { white-space: normal; text-align: center; }
+  .ecc-pipeline, .ecc-sim-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ecc-flow-node { min-width: 0; }
+  .glossary-grid { grid-template-columns: minmax(0, 1fr); }
+  .glossary-control { grid-template-columns: minmax(0, 1fr) 40px; }
+  .glossary-control > :first-child { grid-column: 1 / -1; }
+  .glossary-formula { padding: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .crypto-number { gap: 8px; }
+  .history-timeline { margin-left: 5px; padding-left: 12px; }
+  .history-event::before { left: -20px; }
+  .history-event-head { padding: 12px; gap: 8px; }
+  .history-event-main { flex: 1 1 100%; order: 2; }
+  .history-expand { margin-left: auto; }
+  .history-event-detail { padding: 4px 12px 12px; }
+  .history-flow > div { flex-basis: 100%; }
+  .history-flow > span { width: 100%; text-align: center; }
+}
+@media (max-width: 360px) {
+  .learn-menu, .ecc-pipeline, .ecc-sim-stages { grid-template-columns: minmax(0, 1fr); }
+  .learn-workspace, .panel:not(.learn-panel) { padding: 10px; }
+}
